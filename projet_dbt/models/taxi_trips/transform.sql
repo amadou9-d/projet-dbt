@@ -10,6 +10,8 @@
 --   VendorID   = fournisseur du système d'enregistrement
 --   RatecodeID = type de tarif appliqué
 
+{{ config(materialized='table') }}
+
 WITH source_data AS (
     SELECT * EXCLUDE (VendorID, RatecodeID)
     FROM {{ source('tlc_taxi_trips', 'raw_yellow_tripdata') }}

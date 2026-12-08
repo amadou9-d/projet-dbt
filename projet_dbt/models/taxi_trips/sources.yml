@@ -2,15 +2,27 @@ version: 2 # version du fichier de configuration
 
 sources:
   - name: tlc_taxi_trips # nom de la source de données
-    description: "Données de trajets de taxis à New York City" # description de la source
+    description: "Données de trajets de taxis jaunes à New York City (année 2024)"
     meta:
-      external_location: "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-12.parquet" # emplacement externe du fichier de données
+      # Lecture des 12 fichiers mensuels de 2024 en une seule requête :
+      # - range(1, 13) génère les mois de 1 à 12
+      # - lpad(m::text, 2, '0') transforme 1 en '01', 2 en '02', etc.
+      # - list_transform construit la liste des 12 URLs
+      # - read_parquet lit tous les fichiers comme une seule table
+      # Syntaxe "lambda m:" obligatoire depuis DuckDB 2.0 (remplace "m ->")
+      external_location: >
+        (FROM read_parquet(
+          list_transform(
+            range(1, 13),
+            lambda m: 'https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-' || lpad(m::text, 2, '0') || '.parquet'
+          )
+        ))
       formatter: oldstyle # manière dont dbt-duckdb interprète external_location
     tables:
-      - name: raw_yellow_tripdata # nom de la table
-        description: "Table contenant les informations sur les trajets de taxis" # description de la table
+      - name: raw_yellow_tripdata # nom de la table (doit correspondre à transform.sql)
+        description: "Table contenant les informations sur les trajets de taxis"
         columns:
-          - name: tpep_pickup_datetime # nom de la colonne
+          - name: tpep_pickup_datetime
             description: "Date et heure de prise en charge du passager"
           - name: tpep_dropoff_datetime
             description: "Date et heure de dépose du passager"
