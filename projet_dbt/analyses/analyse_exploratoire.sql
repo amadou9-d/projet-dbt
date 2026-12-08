@@ -1,4 +1,4 @@
--- Analyse exploratoire : taxis jaunes de New York, novembre 2024
+-- Analyse exploratoire : taxis jaunes de New York de l'annaée 2024
 -- Source : NYC TLC (Taxi & Limousine Commission), format Parquet
 
 
