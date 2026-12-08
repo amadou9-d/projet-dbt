@@ -1,21 +1,126 @@
-
 version: 2
 
 models:
-  - name: my_first_dbt_model
-    description: "A starter dbt model"
+  - name: transform
+    description: "Trajets de taxis jaunes de New York (2024), nettoyés et enrichis."
     columns:
-      - name: id
-        description: "The primary key for this table"
+
+      # ---------- Dates et durée ----------
+      - name: tpep_pickup_datetime
+        description: "Date et heure de prise en charge (démarrage du compteur)."
         data_tests:
-          - unique
           - not_null
 
-  - name: my_second_dbt_model
-    description: "A starter dbt model"
-    columns:
-      - name: id
-        description: "The primary key for this table"
+      - name: tpep_dropoff_datetime
+        description: "Date et heure de dépose (arrêt du compteur)."
         data_tests:
-          - unique
           - not_null
+
+      - name: trip_duration_minutes
+        description: "Durée du trajet en minutes (calculée dans transform.sql)."
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1
+
+      # ---------- Trajet ----------
+      - name: trip_distance
+        description: "Distance du trajet en miles."
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: true
+
+      - name: passenger_count
+        description: "Nombre de passagers dans le véhicule."
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 1
+          - dbt_expectations.expect_column_values_to_be_of_type:
+              arguments:
+                column_type: BIGINT
+
+      - name: PULocationID
+        description: "Zone TLC de prise en charge."
+        data_tests:
+          - not_null
+
+      - name: DOLocationID
+        description: "Zone TLC de dépose."
+        data_tests:
+          - not_null
+
+      - name: store_and_fwd_flag
+        description: "Indique si le trajet a été stocké dans le véhicule avant envoi (Y) ou envoyé en direct (N)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["N"]
+
+      # ---------- Paiement ----------
+      - name: payment_method
+        description: "Moyen de paiement traduit en libellé lisible."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["Credit Card", "Cash"]
+
+      # ---------- Montants ----------
+      - name: fare_amount
+        description: "Prix de la course calculé par le compteur (temps et distance)."
+        data_tests:
+          - not_null
+
+      - name: extra
+        description: "Suppléments divers (heures de pointe, nuit...)."
+        data_tests:
+          - not_null
+
+      - name: mta_tax
+        description: "Taxe MTA payée sur le trajet."
+        data_tests:
+          - not_null
+
+      - name: tip_amount
+        description: "Montant du pourboire."
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+
+      - name: tolls_amount
+        description: "Montant des péages payés."
+        data_tests:
+          - not_null
+
+      - name: improvement_surcharge
+        description: "Surcharge d'amélioration payée sur le trajet."
+        data_tests:
+          - not_null
+
+      - name: congestion_surcharge
+        description: "Surcharge de congestion payée sur le trajet."
+        data_tests:
+          - not_null
+
+      - name: Airport_fee
+        description: "Frais d'aéroport payés sur le trajet."
+        data_tests:
+          - not_null
+
+      - name: total_amount
+        description: "Montant total facturé au passager."
+        data_tests:
+          - not_null
+          - dbt_expectations.expect_column_values_to_be_between:
+              arguments:
+                min_value: 0
+                strictly: true
