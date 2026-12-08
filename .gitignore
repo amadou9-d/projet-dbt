@@ -3,3 +3,6 @@ venv/
 *.duckdb.wal
 .env
 logs/
+*.db
+output/
+.user.yml
