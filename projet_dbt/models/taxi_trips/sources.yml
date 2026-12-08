@@ -1,0 +1,18 @@
+version: 2 # version du fichier de configuration
+
+sources:
+  - name: tlc_taxi_trips # nom de la source de données
+    description: "Données de trajets de taxis à New York City" # description de la source
+    meta:
+      external_location: "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-12.parquet" # emplacement externe du fichier de données
+      formatter: oldstyle # manière dont dbt-duckdb interprète external_location
+    tables:
+      - name: raw_yellow_tripdata # nom de la table
+        description: "Table contenant les informations sur les trajets de taxis" # description de la table
+        columns:
+          - name: tpep_pickup_datetime # nom de la colonne
+            description: "Date et heure de prise en charge du passager"
+          - name: tpep_dropoff_datetime
+            description: "Date et heure de dépose du passager"
+          - name: trip_distance
+            description: "Distance du trajet en miles"
